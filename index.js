@@ -37,8 +37,6 @@ const routes = {
   "/gift": handleGift,
   "/chest": handleChest,
   "/richlist": handleRichlist,
-  "/askgobbo": handleAskGobbo,
-  "/ask": handleAskGobbo,
   "/queue": handleQueue,
   "/dungeon": handleDungeon,
   "/alias": handleAlias,
