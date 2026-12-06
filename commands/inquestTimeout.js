@@ -1,3 +1,4 @@
+import { announceInquest, boundedLine } from "./inquestDialogue.js";
 import { INQUEST } from "./inquestConfig.js";
 import { sendTwitchChatMessage } from "../helpers/twitchChat.js";
 import { createGobboAudio } from "../helpers/gobboAudio.js";
@@ -21,9 +22,8 @@ export async function processInquestTimeout(env) {
   const record = await db.prepare(`SELECT m.answer, r.fee * (SELECT count(*) FROM inquest_summoners WHERE round_id=r.id) AS prize FROM inquest_rounds r
     JOIN inquest_mysteries m USING(mystery_key) WHERE r.id=?`).bind(pending.round_id).first();
   const ending = record.prize ? ` The ${record.prize}g stays with the witness.` : "";
-  const message = `Time’s up, gobbos. The name in my sealed testimony? ${record.answer}. Court adjourned.${ending}`;
-  const line = message.length <= 480 ? message : Array.from(record.answer).slice(0,180).join("") + ". Court adjourned.";
-  if (!await sendTwitchChatMessage(env, line)) return;
+  const line = boundedLine("Time’s up, gobbos. The name in my sealed testimony? ", record.answer, ". Court adjourned." + ending);
+  if (!await announceInquest(env, line) && !await sendTwitchChatMessage(env, line)) return;
   await db.prepare("UPDATE inquest_timeouts SET sent=1 WHERE round_id=? AND claim=?")
     .bind(pending.round_id, claim).run();
   if (env.INQUEST_WORKER_ORIGIN) {

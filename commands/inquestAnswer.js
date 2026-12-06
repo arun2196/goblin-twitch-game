@@ -1,3 +1,4 @@
+import { boundedLine } from "./inquestDialogue.js";
 import { INQUEST } from "./inquestConfig.js";
 function normalize(text) {
   return text.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "")
@@ -58,7 +59,11 @@ export async function submitAnswer(env, username, input) {
         WHERE ?>0 AND ${won}`).bind(username, pot, pot, receipt)
     );
   }
-  const [write] = await db.batch(statements);
+  if (verdict === "miss") {
+    statements.push(db.prepare("SELECT count(*) AS used FROM inquest_answers WHERE round_id=? AND username=?")
+      .bind(round.id, username));
+  }
+  const [write, usage] = await db.batch(statements);
   if (!write.meta.changes) {
     const state = await db.prepare(`SELECT status, expires_at<=unixepoch() AS expired,
       EXISTS(SELECT 1 FROM inquest_answers WHERE round_id=? AND username=? AND entry=?) AS repeated
@@ -66,9 +71,12 @@ export async function submitAnswer(env, username, input) {
     if (!state || state.expired || state.status !== "active") return { message: "The clerk has closed this case." };
     return { message: state.repeated ? "That answer is already in the record." : "You have used your answers for this inquest." };
   }
-  if (verdict === "miss") return { message: "The witness shakes his head. The court will hear another theory." };
+  if (verdict === "miss") {
+    const left = limit - usage.results[0].used;
+    return { message: left === 0 ? "The witness shakes his head. That was your last answer this round."
+      : `The witness shakes his head. You have ${left} more ${left === 1 ? "answer" : "answers"} this round.` };
+  }
   const prize = round.prize;
-  const ending = prize ? ` The clerk counts out ${prize}g for ${username}.` : ` Chalk up a win for ${username}.`;
-  const message = `Case closed! It was ${round.answer}.${ending}`;
-  return { message: message.length <= 480 ? message : `Case closed! ${username} identified the mystery and won ${prize}g.`, speak: true };
+  const ending = prize ? ` @${username} takes the ${prize}g purse. Court adjourned!` : ` @${username} cracked the case. Court adjourned!`;
+  return { message: boundedLine("Case closed! The witness names ", round.answer, "." + ending), won: true, speak: true };
 }

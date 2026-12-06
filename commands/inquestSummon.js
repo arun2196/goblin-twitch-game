@@ -46,5 +46,5 @@ export async function summonWitness(db, username, fee) {
   if (active) return { message: "Court is already in session. The witness is on the stand." };
   if (!progress.stocked) return { message: "The witness book is empty. Court is adjourned." };
   if (!progress.joined) return { message: `You need a Gobbo Games wallet with at least ${fee}g to summon the witness.` };
-  return { message: `The clerk has ${progress.pledges}/${required} signatures. Summon window: ${INQUEST.summonWindowMinutes} min. Fee on opening: ${fee}g each.` };
+  return { message: `Your signature is on the summons. ${progress.pledges}/${required} signed within ${INQUEST.summonWindowMinutes} min. Witness fee on opening: ${fee}g each.` };
 }
