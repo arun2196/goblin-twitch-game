@@ -15,6 +15,7 @@ crons = [
 
 [vars]
 RAID_ADMINS = "eryynftw,gobboherald"
+INQUEST_SUMMON_FEE = "0"
 
 [assets]
 directory = "./chest-overlay"
