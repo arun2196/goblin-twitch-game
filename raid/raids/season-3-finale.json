@@ -199,7 +199,7 @@
       "inputs": [
         {
           "key": "answer",
-          "command": "answer",
+          "command": "raidanswer",
           "label": "Answer the Riddle"
         }
       ],
@@ -220,9 +220,9 @@
       "narration": {
         "intro": "The expedition reaches the enormous sealed doorway. Three circular locks are carved into the stone, each covered in ancient Gobbo writing. As the Gobbos approach, the first seal begins to glow. A riddle appears: I belong to you, yet other Gobbos use me more than you do. What am I?",
 
-        "inputsOpen": "The first seal awaits an answer. Use !answer <one-word answer>. You may change your answer until the window closes.",
+        "inputsOpen": "The first seal awaits an answer. Use !raidanswer <one-word answer>. You may change your answer until the window closes.",
 
-        "retry": "The first seal remains locked. The inscription glows again. Gobbos have another minute to submit or change their answer with !answer <one-word answer>.",
+        "retry": "The first seal remains locked. The inscription glows again. Gobbos have another minute to submit or change their answer with !raidanswer <one-word answer>.",
 
         "attempts": {
           "1": {
@@ -252,7 +252,7 @@
       "inputs": [
         {
           "key": "answer",
-          "command": "answer",
+          "command": "raidanswer",
           "label": "Answer the Riddle"
         }
       ],
@@ -273,9 +273,9 @@
       "narration": {
         "intro": "The first seal falls silent, but the great door does not move. Instead, the second circle begins to glow. New words burn across the ancient stone: I follow you by day, but flee when darkness comes. I copy every step, yet make no sound. What am I?",
 
-        "inputsOpen": "The second seal awaits an answer. Use !answer <one-word answer>. Answers may be changed until the window closes.",
+        "inputsOpen": "The second seal awaits an answer. Use !raidanswer <one-word answer>. Answers may be changed until the window closes.",
 
-        "retry": "The second seal refuses to move. The glowing words appear once more. Gobbos have another minute to answer using !answer <one-word answer>.",
+        "retry": "The second seal refuses to move. The glowing words appear once more. Gobbos have another minute to answer using !raidanswer <one-word answer>.",
 
         "attempts": {
           "1": {
@@ -305,7 +305,7 @@
       "inputs": [
         {
           "key": "answer",
-          "command": "answer",
+          "command": "raidanswer",
           "label": "Answer the Riddle"
         }
       ],
@@ -325,9 +325,9 @@
 
         "intro": "Two seals stand open. The final circle awakens, brighter than the others. The expedition braces itself for another ancient puzzle. Instead, only seven words appear upon the stone: Speak my name and I disappear. What am I?",
 
-        "inputsOpen": "This is the final seal. Use !answer <one-word answer>. Answers may be changed until the window closes.",
+        "inputsOpen": "This is the final seal. Use !raidanswer <one-word answer>. Answers may be changed until the window closes.",
 
-        "retry": "Nothing moves. The final seal continues to glow, waiting. Gobbos have one last chance to answer using !answer <one-word answer>.",
+        "retry": "Nothing moves. The final seal continues to glow, waiting. Gobbos have one last chance to answer using !raidanswer <one-word answer>.",
 
         "attempts": {
           "1": {

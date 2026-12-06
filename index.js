@@ -1,3 +1,4 @@
+import { handleInquest } from "./commands/inquest.js";
 import { handleGold } from "./commands/gold.js";
 import { handleInventory } from "./commands/inventory.js";
 import { handleDelve } from "./commands/delve.js";
@@ -30,6 +31,9 @@ import {
 } from "./raid/RaidEngine.js";
 
 const routes = {
+  "/summon": handleInquest,
+  "/guess": handleInquest,
+  "/answer": handleInquest,
   "/gold": handleGold,
   "/inventory": handleInventory,
   "/delve": handleDelve,
