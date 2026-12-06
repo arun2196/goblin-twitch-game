@@ -1,3 +1,4 @@
+import { INQUEST } from "./inquestConfig.js";
 import { cleanUsername } from "../helpers/players.js";
 import { createGobboAudio } from "../helpers/gobboAudio.js";
 import { queueGobboSound } from "../helpers/gobboSoundQueue.js";
@@ -11,9 +12,9 @@ function reply(message) {
 }
 
 export async function handleInquest(env, url, request, ctx) {
-  const feeText = String(env.INQUEST_SUMMON_FEE ?? "");
+  const feeText = String(env.INQUEST_SUMMON_FEE ?? INQUEST.summonFee);
   const fee = Number(feeText);
-  if (!/^\d+$/.test(feeText) || !Number.isSafeInteger(fee) || !Number.isSafeInteger(3 * fee)) {
+  if (!INQUEST.enabled || !/^\d+$/.test(feeText) || !Number.isSafeInteger(fee) || !Number.isSafeInteger(INQUEST.requiredSummoners * fee)) {
     return reply("The Gobbo Inquest is out of session.");
   }
 

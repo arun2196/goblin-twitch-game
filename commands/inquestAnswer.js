@@ -1,3 +1,4 @@
+import { INQUEST } from "./inquestConfig.js";
 function normalize(text) {
   return text.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "")
     .replace(/['’]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -30,12 +31,12 @@ function ruling(entry, titles) {
 export async function submitAnswer(env, username, input) {
   const entry = normalize(input).replace(/^(?:i think (?:it is |its )?|is it |it is |its )/, "").trim();
   if (!entry || input.length > 220) return { message: "Give the clerk one name or title, up to 220 characters." };
-  const limit = Number(env.INQUEST_ANSWER_LIMIT ?? 2);
+  const limit = Number(env.INQUEST_ANSWER_LIMIT ?? INQUEST.answersPerViewer);
   if (!Number.isSafeInteger(limit) || limit < 1) return { message: "The clerk has closed the answer book." };
   const db = env.DB;
-  const round = await db.prepare(`SELECT r.id,r.fee,m.answer,m.aliases_json FROM inquest_rounds r
+  const round = await db.prepare(`SELECT r.id,r.fee * (SELECT count(*) FROM inquest_summoners WHERE round_id=r.id) AS prize,m.answer,m.aliases_json FROM inquest_rounds r
     JOIN inquest_mysteries m USING(mystery_key) WHERE status='active' AND expires_at>unixepoch()`).first();
-  if (!round) return { message: "Court is out of session. Three signatures call the next witness." };
+  if (!round) return { message: "Court is out of session. Use !summon to call the next witness." };
   const verdict = ruling(entry, [round.answer, ...JSON.parse(round.aliases_json)]);
   if (verdict === "clarify") return { message: "A little more for the record, please. Give the full name or title." };
   const receipt = crypto.randomUUID();
@@ -47,7 +48,7 @@ export async function submitAnswer(env, username, input) {
   const statements = [entryStatement];
   if (verdict === "win") {
     const won = "EXISTS (SELECT 1 FROM inquest_answers WHERE receipt=? AND correct=1)";
-    const pot = 3 * round.fee;
+    const pot = round.prize;
     statements.push(
       db.prepare(`UPDATE inquest_rounds SET status='solved' WHERE id=? AND ${won}`).bind(round.id, receipt),
       db.prepare("INSERT OR IGNORE INTO players(username,display_name) VALUES (?,?)").bind(username, username),
@@ -66,7 +67,7 @@ export async function submitAnswer(env, username, input) {
     return { message: state.repeated ? "That answer is already in the record." : "You have used your answers for this inquest." };
   }
   if (verdict === "miss") return { message: "The witness shakes his head. The court will hear another theory." };
-  const prize = round.fee * 3;
+  const prize = round.prize;
   const ending = prize ? ` The clerk counts out ${prize}g for ${username}.` : ` Chalk up a win for ${username}.`;
   const message = `Case closed! It was ${round.answer}.${ending}`;
   return { message: message.length <= 480 ? message : `Case closed! ${username} identified the mystery and won ${prize}g.`, speak: true };

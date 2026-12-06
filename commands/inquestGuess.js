@@ -1,3 +1,4 @@
+import { INQUEST } from "./inquestConfig.js";
 import { callGemini } from "../helpers/gemini.js";
 
 const redirect = "Putting a name on the record? Use !answer.";
@@ -19,7 +20,7 @@ const nudges = {
 
 export async function askWitness(env, username, question) {
   if (!question || question.length > 220) return { message: "Use !guess followed by one question, up to 220 characters." };
-  const limit = Number(env.INQUEST_QUESTION_LIMIT ?? 3);
+  const limit = Number(env.INQUEST_QUESTION_LIMIT ?? INQUEST.questionsPerViewer);
   if (!Number.isSafeInteger(limit) || limit < 1 || !env.GEMINI_API_KEY) {
     return { message: "The witness is unavailable for questions." };
   }
@@ -27,7 +28,7 @@ export async function askWitness(env, username, question) {
   const record = await db.prepare(`SELECT r.id, m.* FROM inquest_rounds r
     JOIN inquest_mysteries m USING (mystery_key)
     WHERE r.status='active' AND r.expires_at > unixepoch()`).first();
-  if (!record) return { message: "Court is out of session. Three viewers can call the witness with !summon." };
+  if (!record) return { message: "Court is out of session. Use !summon to call the witness." };
 
   const id = crypto.randomUUID();
   const reservation = await db.prepare(`INSERT INTO inquest_questions(id, round_id, username, question)

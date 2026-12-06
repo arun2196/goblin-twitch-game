@@ -1,5 +1,5 @@
-const WINDOW_SECONDS = 600;
-const ROUND_SECONDS = 600;
+import { INQUEST } from "./inquestConfig.js";
+const required = INQUEST.requiredSummoners;
 
 export async function summonWitness(db, username, fee) {
   const id = crypto.randomUUID();
@@ -15,7 +15,9 @@ export async function summonWitness(db, username, fee) {
     sql(`DELETE FROM inquest_summons WHERE pledged_at < unixepoch() - ?
         OR fee <> ? OR NOT EXISTS (
           SELECT 1 FROM players WHERE players.username = inquest_summons.username AND gold >= ?
-        )`, WINDOW_SECONDS, fee, fee),
+        )`, INQUEST.summonWindowMinutes * 60, fee, fee),
+    // A smaller quorum starts a fresh petition if the old one already meets it.
+    sql("DELETE FROM inquest_summons WHERE (SELECT count(*) FROM inquest_summons) >= ?", required),
     sql(`INSERT INTO inquest_summons (username, pledged_at, fee)
         SELECT username, unixepoch(), ? FROM players WHERE username = ? AND gold >= ?
         AND NOT EXISTS (SELECT 1 FROM inquest_rounds WHERE status = 'active')
@@ -23,8 +25,8 @@ export async function summonWitness(db, username, fee) {
         ON CONFLICT(username) DO NOTHING`, fee, username, fee),
     sql(`INSERT INTO inquest_rounds (id, mystery_key, started_at, expires_at, fee)
         SELECT ?, mystery_key, unixepoch(), unixepoch() + ?, ? FROM inquest_mysteries
-        WHERE (SELECT count(*) FROM inquest_summons) = 3
-        ORDER BY random() LIMIT 1`, id, ROUND_SECONDS, fee),
+        WHERE (SELECT count(*) FROM inquest_summons) = ?
+        ORDER BY random() LIMIT 1`, id, INQUEST.roundMinutes * 60, fee, required),
     sql(`INSERT INTO inquest_summoners (round_id, username)
         SELECT ?, username FROM inquest_summons WHERE EXISTS (SELECT 1 FROM inquest_rounds WHERE id = ?)`, id, id),
     sql(`UPDATE players SET gold = gold - ?, updated_at = CURRENT_TIMESTAMP
@@ -44,5 +46,5 @@ export async function summonWitness(db, username, fee) {
   if (active) return { message: "Court is already in session. The witness is on the stand." };
   if (!progress.stocked) return { message: "The witness book is empty. Court is adjourned." };
   if (!progress.joined) return { message: `You need a Gobbo Games wallet with at least ${fee}g to summon the witness.` };
-  return { message: `The clerk has ${progress.pledges}/3 signatures. Three within ten minutes call the witness. Fee on opening: ${fee}g each.` };
+  return { message: `The clerk has ${progress.pledges}/${required} signatures. Summon window: ${INQUEST.summonWindowMinutes} min. Fee on opening: ${fee}g each.` };
 }

@@ -1,9 +1,10 @@
+import { INQUEST } from "./inquestConfig.js";
 import { sendTwitchChatMessage } from "../helpers/twitchChat.js";
 import { createGobboAudio } from "../helpers/gobboAudio.js";
 import { queueGobboSound } from "../helpers/gobboSoundQueue.js";
 
 export async function processInquestTimeout(env) {
-  if (!/^\d+$/.test(String(env.INQUEST_SUMMON_FEE ?? ""))) return;
+  if (!INQUEST.enabled || !/^\d+$/.test(String(env.INQUEST_SUMMON_FEE ?? INQUEST.summonFee))) return;
   const db = env.DB;
   const claim = crypto.randomUUID();
   const [, reservation] = await db.batch([
@@ -17,9 +18,9 @@ export async function processInquestTimeout(env) {
   ]);
   const pending = reservation.results[0];
   if (!pending) return;
-  const record = await db.prepare(`SELECT m.answer, r.fee FROM inquest_rounds r
+  const record = await db.prepare(`SELECT m.answer, r.fee * (SELECT count(*) FROM inquest_summoners WHERE round_id=r.id) AS prize FROM inquest_rounds r
     JOIN inquest_mysteries m USING(mystery_key) WHERE r.id=?`).bind(pending.round_id).first();
-  const ending = record.fee ? ` The ${3 * record.fee}g stays with the witness.` : "";
+  const ending = record.prize ? ` The ${record.prize}g stays with the witness.` : "";
   const message = `Time’s up, gobbos. The name in my sealed testimony? ${record.answer}. Court adjourned.${ending}`;
   const line = message.length <= 480 ? message : Array.from(record.answer).slice(0,180).join("") + ". Court adjourned.";
   if (!await sendTwitchChatMessage(env, line)) return;
