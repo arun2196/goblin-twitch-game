@@ -1,3 +1,4 @@
+import { processInquestTimeout } from "./commands/inquestTimeout.js";
 import { handleInquest } from "./commands/inquest.js";
 import { handleGold } from "./commands/gold.js";
 import { handleInventory } from "./commands/inventory.js";
@@ -67,6 +68,7 @@ export default {
     }
 
     if (event.cron === "* * * * *") {
+      ctx.waitUntil(processInquestTimeout(env));
       ctx.waitUntil(
         processDueRaidEncounter(env)
       );
