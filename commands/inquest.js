@@ -1,4 +1,4 @@
-import { announceInquest, boundedLine } from "./inquestDialogue.js";
+import { announceInquest, boundedLine } from "../helpers/inquestAnnouncement.js";
 import { INQUEST } from "./inquestConfig.js";
 import { cleanUsername } from "../helpers/players.js";
 import { createGobboAudio } from "../helpers/gobboAudio.js";

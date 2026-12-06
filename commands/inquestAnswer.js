@@ -1,4 +1,4 @@
-import { boundedLine } from "./inquestDialogue.js";
+import { boundedLine } from "../helpers/inquestAnnouncement.js";
 import { INQUEST } from "./inquestConfig.js";
 function normalize(text) {
   return text.normalize("NFKD").toLowerCase().replace(/\p{M}/gu, "")
@@ -25,7 +25,6 @@ function ruling(entry, titles) {
     const parts = normalize(title).split(" ");
     if (parts.length === words.length && parts.every((word,i) => sameWord(word,words[i]))) return "win";
   }
-  if (words.length === 1 && titles.some(t => normalize(t).split(" ").includes(entry))) return "clarify";
   return "miss";
 }
 
@@ -39,7 +38,6 @@ export async function submitAnswer(env, username, input) {
     JOIN inquest_mysteries m USING(mystery_key) WHERE status='active' AND expires_at>unixepoch()`).first();
   if (!round) return { message: "Court is out of session. Use !summon to call the next witness." };
   const verdict = ruling(entry, [round.answer, ...JSON.parse(round.aliases_json)]);
-  if (verdict === "clarify") return { message: "A little more for the record, please. Give the full name or title." };
   const receipt = crypto.randomUUID();
   const entryStatement = db.prepare(`INSERT INTO inquest_answers(round_id,username,entry,correct,receipt)
     SELECT id,?,?,?,? FROM inquest_rounds WHERE id=? AND status='active' AND expires_at>unixepoch()
