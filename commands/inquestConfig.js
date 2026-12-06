@@ -5,6 +5,6 @@ export const INQUEST = Object.freeze({
   summonFee: 0,
   summonWindowMinutes: 10,
   roundMinutes: 10,
-  questionsPerViewer: 3,
+  questionsPerViewer: 5,
   answersPerViewer: 2,
 });
