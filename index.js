@@ -31,6 +31,10 @@ import {
   processDueRaidEncounter,
 } from "./raid/RaidEngine.js";
 
+function raidsEnabled(env) {
+  return env.RAIDS_ENABLED === "true";
+}
+
 const routes = {
   "/summon": handleInquest,
   "/guess": handleInquest,
@@ -69,9 +73,9 @@ export default {
 
     if (event.cron === "* * * * *") {
       ctx.waitUntil(processInquestTimeout(env));
-      ctx.waitUntil(
-        processDueRaidEncounter(env)
-      );
+      if (raidsEnabled(env)) {
+        ctx.waitUntil(processDueRaidEncounter(env));
+      }
 
       return;
     }
@@ -154,6 +158,7 @@ export default {
           "/raid-admin/"
         )
       ) {
+        if (!raidsEnabled(env)) return new Response("Raids are disabled.", { status: 503 });
         return await handleRaidAdmin(
           request,
           env,
@@ -243,6 +248,11 @@ export default {
           request,
           ctx
         );
+      }
+
+      if (!raidsEnabled(env)) {
+        if (url.pathname === "/raidanswer") return new Response("Raids are disabled.");
+        return new Response("Goblin RPG Worker is alive.");
       }
 
       // Existing commands always take priority.
