@@ -1,10 +1,11 @@
 // Redeploy after changing these game settings.
 export const INQUEST = Object.freeze({
   enabled: true,
-  requiredSummoners: 1, // Set to 3 for community rounds.
+  requiredSummoners: 2, // Set to 3 for community rounds.
   summonFee: 0,
   summonWindowMinutes: 10,
   roundMinutes: 10,
+  cooldownMinutes: 20, // From win or expiry until the next signature. Use 0 to disable.
   questionsPerViewer: 5,
   answersPerViewer: 2,
 });
