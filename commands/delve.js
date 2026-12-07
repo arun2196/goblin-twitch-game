@@ -739,6 +739,41 @@ export async function handleDelve(
       )
   );
 
+  /*
+  * ==========================================================
+  * DELVE LOG
+  * ==========================================================
+  */
+
+  statements.push(
+    env.DB.prepare(
+      `INSERT INTO delve_log (
+        username,
+        delve_name,
+        difficulty,
+        companion_item_key,
+        companion_name,
+        success,
+        companion_sacrificed,
+        base_gold,
+        pet_bonus_gold,
+        gold_earned
+      )
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+    ).bind(
+      username,
+      delve.delve_name,
+      difficulty.name,
+      companion.is_player ? null : companion.item_key,
+      companion.is_player ? null : companion.item_name,
+      didFail ? 0 : 1,
+      wasSacrificed ? 1 : 0,
+      baseGoldChange,
+      treasureSnifferBonus,
+      goldChange
+    )
+  );
+
 
   /*
    * ==========================================================
